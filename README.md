@@ -38,10 +38,25 @@ python depth_trans_ver.py file --from EL --to GEOID --out-type height dem.tif -o
 python depth_trans_ver.py file --from EL --to LAT survey.bag -o survey_LAT.bag
 python depth_trans_ver.py file --from EL --to LAT survey.bag -o survey_LAT.tif
 
+# whole folders, with sub-folders; writes batch_summary.csv
+python depth_trans_ver.py batch --from EL --to LAT --crs EPSG:3826 -r survey_folder -o converted
+
 # separation model between any two surfaces, as GeoTIFF
 python depth_trans_ver.py sep --from EL --to LAT -o SEP_LAT.tif
 ```
 Surfaces: MSS HAT MHWS MHW MHWN MLWN MLW MLWS ISLW LAT GEOID EL
+
+## Batch mode
+One set of options is used for all files; kinds can be mixed. A failed file does not stop the others.
+Files whose output already exists are skipped, so a stopped run can be continued. After changing any
+option, add `--overwrite` or use a new output folder. `--dry-run` only lists the files.
+The exit code is 1 when a file failed.
+
+## Windows program (no Python needed)
+Run `build_exe.bat` on Windows, or the "Build Windows EXE" workflow on GitHub and download its artifact.
+Keep the whole `VerticalDatum` folder together:
+- `VerticalDatum.exe`: the window
+- `vdatum.exe`: the command line, for example `vdatum batch --from EL --to LAT in -o out`
 
 ## Values and signs
 - `depth`: below the surface, down positive. `height`: above the surface, up positive.

@@ -1,0 +1,37 @@
+# Builds the Windows program. Download it from the run page, under Artifacts.
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    tags: [ "ver*" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install dependencies
+      run: pip install -r requirements.txt pyinstaller pytest
+    - name: Test the source on Windows
+      run: python -m pytest
+    - name: Build
+      run: pyinstaller --noconfirm packaging/VerticalDatum.spec
+    - name: Test the built program
+      run: python packaging/check_build.py dist/VerticalDatum
+      env:
+        PYTHONIOENCODING: utf-8
+        QT_QPA_PLATFORM: offscreen
+    - uses: actions/upload-artifact@v4
+      with:
+        name: VerticalDatum-3.0-win64
+        path: dist/VerticalDatum
+        if-no-files-found: error

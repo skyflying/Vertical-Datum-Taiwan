@@ -311,6 +311,77 @@ def test_gui_bag_warning(monkeypatch, tmp_path):
     w.close()
 
 
+def make_folder(root):
+    (root / "in" / "子資料夾").mkdir(parents=True)
+    (root / "in" / "a.xyz").write_text("119.5 23.5 10\n119.6 23.5 11\n")
+    (root / "in" / "bad.csv").write_text("hello\n")
+    (root / "in" / "note.pdf").write_text("x")
+    (root / "in" / "子資料夾" / "a.xyz").write_text("119.7 23.5 12\n")
+    return root / "in"
+
+
+def test_batch_cli(tmp_path, capsys):
+    import csv
+    src, out = make_folder(tmp_path), tmp_path / "in" / "converted"
+    args = ["batch", "--from", "MSS", "--to", "LAT", str(src), "-o", str(out), "-r"]
+    assert main(args + ["--dry-run"]) == 0 and not out.exists()
+    assert main(args) == 1                                   # one bad file, the others are done
+    assert (out / "a_LAT.xyz").exists() and (out / "子資料夾" / "a_LAT.xyz").exists()
+    with (out / "batch_summary.csv").open(encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f))
+    assert sorted(r["status"] for r in rows) == ["failed", "ok", "ok"]
+    assert sorted(r["points"] for r in rows if r["status"] == "ok") == ["1", "2"]
+    capsys.readouterr()
+    main(args)                                               # outputs are not taken as inputs, and are kept
+    assert "2 skipped, 1 failed" in capsys.readouterr().out
+    main(args + ["--overwrite"])
+    assert "2 ok, 1 failed" in capsys.readouterr().out
+
+
+def test_batch_same_names_and_datum(model, tmp_path):
+    from vertical_datum import batch
+    make_bag(tmp_path / "x.bag", False)                      # states MLLW
+    for d in ("p", "q"):
+        (tmp_path / d).mkdir()
+        (tmp_path / d / "a.xyz").write_text("119.5 23.5 10\n")
+    tr = Transform("EL", "LAT", "height", "height")
+    inputs = [tmp_path / "p" / "a.xyz", tmp_path / "q" / "a.xyz", tmp_path / "x.bag"]
+    jobs = batch.plan(inputs, tmp_path / "o", tr)
+    assert [j.dst.name for j in jobs] == ["a_LAT.xyz", "a_LAT_2.xyz", "x_LAT.bag"]
+    assert list(batch.datum_warnings(jobs, tr)) == [tmp_path / "x.bag"]
+    seen = []
+    batch.run(jobs, tmp_path / "o", tr, model, progress=seen.append)
+    assert [j.status for j in jobs] == ["ok", "ok", "failed"] and "MLLW" in jobs[2].message
+    assert seen == sorted(seen) and seen[-1] == 1
+    batch.run(jobs, tmp_path / "o", tr, model, accept_datum=True)
+    assert [j.status for j in jobs] == ["skipped", "skipped", "ok"]
+    batch.run(jobs, tmp_path / "o", tr, model, overwrite=True, cancelled=lambda: True)
+    assert {j.status for j in jobs} == {"cancelled"}
+
+
+def test_gui_batch(monkeypatch, tmp_path):
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+    try:
+        from PyQt5.QtWidgets import QApplication
+    except ImportError:
+        pytest.skip("PyQt5 is not usable here")
+    from vertical_datum.gui import MainWindow
+    app = QApplication.instance() or QApplication([])
+    w = MainWindow()
+    w.add_inputs([str(make_folder(tmp_path))])
+    assert len(w.jobs) == 2
+    w.chk_sub.setChecked(True)
+    assert len(w.jobs) == 3 and w.tabs.tabText(1) == "Batch (3)"
+    w.tabs.setCurrentIndex(1)
+    w.do_run()
+    w.worker.wait()
+    app.processEvents()
+    assert w.lbl_file.text().startswith("2 ok, 1 failed")
+    assert sorted(w.table.item(r, 1).text() for r in range(3)) == ["failed", "ok", "ok"]
+    assert (tmp_path / "in" / "converted" / "batch_summary.csv").exists() and w.tabs.isEnabled()
+    w.close()
+
+
 def test_build_rejects_ellipsoidal_tides(tmp_path):
     for n in ("MSS", "HAT"):
         (tmp_path / f"{n}.xyz").write_text("120 23 20.5\n120.0083333333 23 20.6\n")
