@@ -9,6 +9,83 @@ The data includes as following:
 If you want to know the detailed, please refer to MOI website.(https://www.land.moi.gov.tw/upload/d5-202204151442005.pdf)
 
 
-![image](https://github.com/skyflying/Vertical_datum/blob/main/datum_relationship.png)
+![image](datum_relationship.png)
                                 
                                The relationship between all vertical datum
+
+
+# Version 3.0
+
+## Install and run
+```
+pip install -r requirements.txt
+python depth_trans_ver.py            # window
+python depth_trans_ver.py --help     # command line
+```
+
+## Command line
+```
+# one point: 20 m below MSS, expressed as depth below LAT
+python depth_trans_ver.py point --from MSS --to LAT 119.9 23.6 20
+
+# TWD97 TM2 text file; columns by number or by header name
+python depth_trans_ver.py file --from EL --to LAT --crs EPSG:3826 --columns E,N,h survey.csv -o survey_LAT.csv
+
+# GeoTIFF / BAG / LAS / LAZ use the coordinate system stored in the file
+python depth_trans_ver.py file --from EL --to GEOID --out-type height dem.tif -o dem_geoid.tif
+
+# BAG (single or variable resolution); values are heights, so no --in-type is needed
+python depth_trans_ver.py file --from EL --to LAT survey.bag -o survey_LAT.bag
+python depth_trans_ver.py file --from EL --to LAT survey.bag -o survey_LAT.tif
+
+# separation model between any two surfaces, as GeoTIFF
+python depth_trans_ver.py sep --from EL --to LAT -o SEP_LAT.tif
+```
+Surfaces: MSS HAT MHWS MHW MHWN MLWN MLW MLWS ISLW LAT GEOID EL
+
+## Values and signs
+- `depth`: below the surface, down positive. `height`: above the surface, up positive.
+- `EL` (ellipsoid) is always a height. Every other surface defaults to depth.
+- H is the ellipsoidal height of a surface: height_out = height_in - (H_out - H_in).
+
+## Quality flag
+| flag | meaning |
+|---|---|
+| 0 | bilinear interpolation from four grid nodes |
+| 1 | coastline cell, only 1-3 valid nodes |
+| 2 | extrapolated from the nearest node (within `--max-extrap-km`, default 2) |
+| 9 | no model value; the result is NaN (nodata in GeoTIFF and BAG; the point is dropped in LAS/LAZ) |
+
+Each output also gets a `.report.json` with the model, surfaces, signs, formula and flag counts.
+
+## Model data
+`vertical_datum/data/twcd2021.npz` is built from the MOI 30-arcsecond files:
+```
+python depth_trans_ver.py build <folder with MSS.xyz, MSS_H.xyz, HAT.xyz ... LAT.xyz>
+```
+In the MOI files only MSS and SEP are ellipsoidal heights; the tidal surfaces are relative to MSS.
+The build step adds MSS to them and checks that SEP = MSS + LAT. The geoid is MSS - MSS_H, so it
+covers the sea only; pass `--geoid file.xyz` (ellipsoidal heights, same grid) to cover land too.
+
+## BAG files
+The file is copied and only elevations change: `elevation`, VR refinements, tracking lists,
+`nominal_elevation` and `shoal_elevation`. Uncertainty is kept (the model's own uncertainty is not
+added). The vertical datum in the metadata is updated and the conversion is added to its lineage. VR files written to GeoTIFF are resampled.
+
+If the file does not state its vertical datum, or it differs from the input surface, the window asks
+before converting. The command line asks too; in scripts it skips the file unless you add `--yes`.
+MSL is not treated as MSS.
+
+## Tests
+```
+python -m pytest
+```
+
+## Data source
+內政部地政司，深度基準及深度系統相關成果（TWCD2021，30 秒網格）。
+<https://data.gov.tw/dataset/152226>
+
+`vertical_datum/data/twcd2021.npz` 為上述資料之衍生物：各潮位面已加上 MSS 換算為橢球高，
+Geoid 由 MSS − MSS_H 計算。此開放資料依政府資料開放授權條款 (Open Government Data License)
+進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。
+政府資料開放授權條款：<https://data.gov.tw/license>
