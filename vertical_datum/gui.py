@@ -99,10 +99,10 @@ class MainWindow(QMainWindow):
             fig.setAlignment(Qt.AlignCenter)
             v.addWidget(fig)
         notes = QLabel(
-            "註1：深度為基準面至海床的垂直距離，向下為正；高度以基準面起算，向上為正。\n"
-            "註2：選 Ellipsoid 時一律為橢球高（向上為正），值類型會自動鎖定。\n"
-            "註3：適用範圍 118–125°E、21–27°N 之海域；模型在陸域沒有網格值。\n"
-            "註4：flag 0 = 正常內插，1 = 海岸邊緣網格，2 = 以最近網格點外推，9 = 無模型值。\n"
+            "1. Depth is measured down from the surface (down positive); height is measured up from it (up positive).\n"
+            "2. Ellipsoid values are always heights (up positive), so the value type is locked.\n"
+            "3. Valid for the sea within 118-125E, 21-27N. The model has no grid values on land.\n"
+            "4. Flag 0 = interpolated, 1 = coastline cell, 2 = extrapolated from the nearest node, 9 = no model value.\n"
             "Created by Mingyi Hsu")
         notes.setWordWrap(True)
         v.addWidget(notes)

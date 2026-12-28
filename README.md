@@ -97,10 +97,10 @@ python -m pytest
 ```
 
 ## Data source
-內政部地政司，深度基準及深度系統相關成果（TWCD2021，30 秒網格）。
-<https://data.gov.tw/dataset/152226>
+Department of Land Administration, Ministry of the Interior, Taiwan: depth datum and depth system
+data (TWCD2021, 30 arc-second grids). <https://data.gov.tw/dataset/152226>
 
-`vertical_datum/data/twcd2021.npz` 為上述資料之衍生物：各潮位面已加上 MSS 換算為橢球高，
-Geoid 由 MSS − MSS_H 計算。此開放資料依政府資料開放授權條款 (Open Government Data License)
-進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。
-政府資料開放授權條款：<https://data.gov.tw/license>
+`vertical_datum/data/twcd2021.npz` is derived from this data: MSS was added to the tidal surfaces to
+give ellipsoidal heights, and the geoid was computed as MSS − MSS_H. The data is made available to the
+public under the Open Government Data License, version 1.0; users may use it in compliance with the
+terms of that license: <https://data.gov.tw/license>
