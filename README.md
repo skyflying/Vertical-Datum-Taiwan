@@ -104,3 +104,10 @@ data (TWCD2021, 30 arc-second grids). <https://data.gov.tw/dataset/152226>
 give ellipsoidal heights, and the geoid was computed as MSS − MSS_H. The data is made available to the
 public under the Open Government Data License, version 1.0; users may use it in compliance with the
 terms of that license: <https://data.gov.tw/license>
+
+## License
+Copyright (C) 2025-2026 Ming-Yi Hsu
+
+The program is licensed under the GNU General Public License, version 3 (GPL-3.0-only); see
+[LICENSE](LICENSE). It comes with no warranty. The datum model and its source data are not covered by
+the GPL; they stay under the Open Government Data License described above.

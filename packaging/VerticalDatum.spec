@@ -12,6 +12,7 @@ common = dict(
         (os.path.join(root, "vertical_datum", "data", "twcd2021.npz"), "vertical_datum/data"),
         (os.path.join(root, "datum_relationship.png"), "."),
         (os.path.join(root, "README.md"), "."),
+        (os.path.join(root, "LICENSE"), "."),
         *collect_data_files("rasterio"),
         *collect_data_files("pyproj"),
     ],

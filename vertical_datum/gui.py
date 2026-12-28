@@ -103,7 +103,8 @@ class MainWindow(QMainWindow):
             "2. Ellipsoid values are always heights (up positive), so the value type is locked.\n"
             "3. Valid for the sea within 118-125E, 21-27N. The model has no grid values on land.\n"
             "4. Flag 0 = interpolated, 1 = coastline cell, 2 = extrapolated from the nearest node, 9 = no model value.\n"
-            "Created by Mingyi Hsu")
+            "Created by Mingyi Hsu. License: GNU GPL version 3, no warranty. "
+            "Source: https://github.com/skyflying/Vertical-Datum-Taiwan")
         notes.setWordWrap(True)
         v.addWidget(notes)
         return box
